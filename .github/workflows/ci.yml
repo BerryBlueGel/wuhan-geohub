@@ -26,10 +26,10 @@ jobs:
           --health-retries 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK 21 and Maven cache
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: temurin
@@ -47,6 +47,7 @@ jobs:
       - name: Test and package backend
         working-directory: backend
         env:
+          SPRING_PROFILES_ACTIVE: ci
           DB_HOST: localhost
           DB_PORT: 5432
           POSTGRES_DB: wuhan_geohub
@@ -58,10 +59,10 @@ jobs:
     name: Frontend type check and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: frontend/.nvmrc
           cache: npm
