@@ -1,0 +1,86 @@
+/* ============================================================
+   Wuhan GeoHub — CSS Custom Properties (Design Tokens)
+   ============================================================ */
+
+:root {
+  /* ---- Brand colours ---- */
+  --color-navy:       #0a1628;
+  --color-water-blue: #1a73e8;
+  --color-panel-bg:   #ffffff;
+
+  /* ---- Semantic / category colours ---- */
+  --color-education:  #4A90D9;
+  --color-healthcare: #E8553D;
+  --color-commercial: #F39C12;
+  --color-transport:  #8E44AD;
+  --color-tourism:    #27AE60;
+
+  /* ---- Neutral palette ---- */
+  --color-text-primary:    #1e293b;
+  --color-text-secondary:  #64748b;
+  --color-text-muted:      #94a3b8;
+  --color-border:          #e2e8f0;
+  --color-border-light:    #f1f5f9;
+  --color-bg-page:         #f8fafc;
+  --color-bg-hover:        #f1f5f9;
+
+  /* ---- Status colours ---- */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error:   #ef4444;
+  --color-info:    #3b82f6;
+
+  /* ---- Layout ---- */
+  --sidebar-width:   380px;
+  --header-height:   56px;
+  --panel-radius:    12px;
+  --panel-shadow:    0 4px 24px rgba(0, 0, 0, 0.08);
+
+  /* ---- Typography ---- */
+  --font-family:     'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-size-xs:    0.75rem;   /* 12px */
+  --font-size-sm:    0.8125rem; /* 13px */
+  --font-size-base:  0.875rem;  /* 14px */
+  --font-size-md:    1rem;      /* 16px */
+  --font-size-lg:    1.125rem;  /* 18px */
+  --font-size-xl:    1.25rem;   /* 20px */
+  --font-size-2xl:   1.5rem;    /* 24px */
+
+  /* ---- Spacing scale ---- */
+  --space-1:  0.25rem;  /* 4px  */
+  --space-2:  0.5rem;   /* 8px  */
+  --space-3:  0.75rem;  /* 12px */
+  --space-4:  1rem;     /* 16px */
+  --space-5:  1.25rem;  /* 20px */
+  --space-6:  1.5rem;   /* 24px */
+  --space-8:  2rem;     /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+
+  /* ---- Z-index layers ---- */
+  --z-map:         1;
+  --z-panel:       10;
+  --z-overlay:     20;
+  --z-popup:       30;
+  --z-tooltip:     40;
+  --z-modal:       50;
+
+  /* ---- Transitions ---- */
+  --transition-fast:   150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow:   400ms ease;
+}
+
+/* ---- Responsive overrides ---- */
+@media (max-width: 767px) {
+  :root {
+    --sidebar-width: 100vw;
+    --header-height: 48px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --sidebar-width: 340px;
+  }
+}

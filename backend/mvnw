@@ -1,0 +1,86 @@
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#    https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+# ----------------------------------------------------------------------------
+
+# Maven Wrapper Start Up Batch Script Stub for *nix
+
+PRG="$0"
+
+# resolve symlinks
+while [ -h "$PRG" ]; do
+  ls=`ls -ld "$PRG"`
+  link=`expr "$ls" : '.*-> \(.*\)$'`
+  if expr "$link" : '/.*' > /dev/null; then
+    PRG="$link"
+  else
+    PRG=`dirname "$PRG"`/"$link"
+  fi
+done
+
+# set Maven wrapper base dir
+MAVEN_PROJECTBASEDIR=`dirname "$PRG"`
+
+if [ -z "$MAVEN_HOME" ]; then
+  MAVEN_HOME="$MAVEN_PROJECTBASEDIR/.mvn/wrapper"
+fi
+
+# find the wrapper jar
+if [ -r "$MAVEN_HOME/maven-wrapper.jar" ]; then
+  echo "Found maven-wrapper.jar"
+else
+  echo "Couldn't find maven-wrapper.jar, downloading it ..."
+  if [ -n "$MVNW_REPOURL" ]; then
+    jarUrl="$MVNW_REPOURL/org/apache/maven/wrapper/maven-wrapper/3.3.2/maven-wrapper-3.3.2.jar"
+  else
+    jarUrl="https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/3.3.2/maven-wrapper-3.3.2.jar"
+  fi
+  while IFS="=" read -r key value; do
+    case "$key" in (wrapperUrl) jarUrl="$value"; break ;; esac
+  done < "$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.properties"
+
+  if [ -n "$MVNW_VERBOSE" ]; then
+    echo "Downloading from: $jarUrl"
+  fi
+
+  wrapperJarPath="$MAVEN_HOME/maven-wrapper.jar"
+
+  if command -v wget > /dev/null; then
+    if [ -n "$MVNW_VERBOSE" ]; then
+      echo "Found wget ... using as download tool"
+    fi
+    wget "$jarUrl" -O "$wrapperJarPath" || rm -f "$wrapperJarPath"
+  elif command -v curl > /dev/null; then
+    if [ -n "$MVNW_VERBOSE" ]; then
+      echo "Found curl ... using as download tool"
+    fi
+    curl -sSL -o "$wrapperJarPath" "$jarUrl" || rm -f "$wrapperJarPath"
+  else
+    echo "ERROR: Neither wget nor curl found. Please install one to download maven-wrapper.jar." >&2
+    exit 1
+  fi
+fi
+
+# execute the wrapper
+exec "$JAVA_HOME/bin/java" \
+  $MAVEN_OPTS \
+  $MAVEN_DEBUG_OPTS \
+  -classpath "$MAVEN_HOME/maven-wrapper.jar" \
+  "-Dmaven.multiModuleProjectDirectory=$MAVEN_PROJECTBASEDIR" \
+  ${WRAPPER_LAUNCHER:-org.apache.maven.wrapper.MavenWrapperMain} \
+  "$@"

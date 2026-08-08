@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wuhan.geohub.mapper.PoiCategoryMapper">
+
+    <resultMap id="PoiCategoryResultMap" type="com.wuhan.geohub.entity.PoiCategory">
+        <id property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="name" column="name"/>
+        <result property="nameEn" column="name_en"/>
+        <result property="color" column="color"/>
+        <result property="icon" column="icon"/>
+        <result property="description" column="description"/>
+        <result property="sortOrder" column="sort_order"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="PoiCategoryResultMap">
+        SELECT id, code, name, name_en, color, icon, description, sort_order
+        FROM poi_category
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectList" resultMap="PoiCategoryResultMap">
+        SELECT id, code, name, name_en, color, icon, description, sort_order
+        FROM poi_category
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.wuhan.geohub.entity.PoiCategory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO poi_category (code, name, name_en, color, icon, description, sort_order)
+        VALUES (#{code}, #{name}, #{nameEn}, #{color}, #{icon}, #{description}, #{sortOrder})
+    </insert>
+
+    <update id="updateById" parameterType="com.wuhan.geohub.entity.PoiCategory">
+        UPDATE poi_category
+        SET code        = #{code},
+            name        = #{name},
+            name_en     = #{nameEn},
+            color       = #{color},
+            icon        = #{icon},
+            description = #{description},
+            sort_order  = #{sortOrder}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM poi_category WHERE id = #{id}
+    </delete>
+
+</mapper>

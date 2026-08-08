@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wuhan.geohub.mapper.DistrictMapper">
+
+    <resultMap id="DistrictWithGeoJsonMap" type="java.util.HashMap">
+        <result property="adcode" column="adcode"/>
+        <result property="name" column="name"/>
+        <result property="level" column="level"/>
+        <result property="area_km2" column="area_km2"/>
+        <result property="reference_area_km2" column="reference_area_km2"/>
+        <result property="data_source" column="data_source"/>
+        <result property="boundary_scope" column="boundary_scope"/>
+        <result property="source_date" column="source_date"/>
+        <result property="osm_relation_id" column="osm_relation_id"/>
+        <result property="geom_json" column="geom_json"/>
+    </resultMap>
+
+    <resultMap id="DistrictEntityResultMap" type="com.wuhan.geohub.entity.District">
+        <id property="id" column="id"/>
+        <result property="adcode" column="adcode"/>
+        <result property="name" column="name"/>
+        <result property="level" column="level"/>
+        <result property="centerLon" column="center_lon"/>
+        <result property="centerLat" column="center_lat"/>
+        <result property="areaKm2" column="area_km2"/>
+        <result property="geom" column="geom" typeHandler="com.wuhan.geohub.config.typehandler.JtsMultiPolygonTypeHandler"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="selectWithGeoJson" resultMap="DistrictWithGeoJsonMap">
+        SELECT d.id, d.adcode, d.name, d.level, d.center_lon, d.center_lat, d.area_km2,
+               ST_AsGeoJSON(d.geom) AS geom_json
+        FROM district d
+        WHERE d.id = #{id}
+    </select>
+
+    <select id="selectAllWithGeoJson" resultMap="DistrictWithGeoJsonMap">
+        SELECT d.adcode, d.name, d.level, d.area_km2,
+               d.reference_area_km2, d.data_source, d.boundary_scope,
+               d.source_date, d.osm_relation_id,
+               ST_AsGeoJSON(d.geom) AS geom_json
+        FROM district d
+        WHERE d.level = 'district'
+          AND d.adcode != 420100
+        ORDER BY d.adcode
+    </select>
+
+    <select id="getDistrictWithGeom" resultMap="DistrictWithGeoJsonMap">
+        SELECT d.id, d.adcode, d.name, d.level, d.center_lon, d.center_lat, d.area_km2,
+               ST_AsGeoJSON(d.geom) AS geom_json
+        FROM district d
+        WHERE d.id = #{id}
+    </select>
+
+    <select id="findByPoint" resultMap="DistrictEntityResultMap">
+        SELECT d.* FROM district d
+        WHERE ST_Covers(d.geom, ST_SetSRID(ST_MakePoint(#{lon}, #{lat}), 4326))
+          AND d.level = 'district'
+        LIMIT 1
+    </select>
+
+</mapper>

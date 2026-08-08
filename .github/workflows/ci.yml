@@ -1,0 +1,76 @@
+name: Wuhan GeoHub CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: wuhan_geohub
+          POSTGRES_USER: geohub
+          POSTGRES_PASSWORD: geohub_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U geohub -d wuhan_geohub"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Initialize PostGIS
+        env:
+          PGPASSWORD: geohub_test
+        run: |
+          psql -h localhost -U geohub -d wuhan_geohub -v ON_ERROR_STOP=1 -f database/schema.sql
+          psql -h localhost -U geohub -d wuhan_geohub -v ON_ERROR_STOP=1 -f database/seed.sql
+          psql -h localhost -U geohub -d wuhan_geohub -v ON_ERROR_STOP=1 -f database/indexes.sql
+          psql -h localhost -U geohub -d wuhan_geohub -v ON_ERROR_STOP=1 -f database/04-district-boundaries-osm.sql
+
+      - name: Test and package backend
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          POSTGRES_DB: wuhan_geohub
+          POSTGRES_USER: geohub
+          POSTGRES_PASSWORD: geohub_test
+        run: mvn -B clean verify
+
+  frontend:
+    name: Frontend type check and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Strict type check and production build
+        working-directory: frontend
+        run: npm run build:check

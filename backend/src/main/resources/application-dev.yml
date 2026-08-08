@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/wuhan_geohub
+    username: geohub
+    password: geohub_dev
+  jackson:
+    serialization:
+      indent-output: true
+  devtools:
+    restart:
+      enabled: false
+    livereload:
+      enabled: false
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+logging:
+  file:
+    name: logs/geohub-dev.log
+  level:
+    root: INFO
+    com.wuhan.geohub: DEBUG
+    org.springframework.web: INFO
+    org.mybatis: WARN
+
+server:
+  port: 8081
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wuhan.geohub.mapper.PoiMapper">
+
+    <resultMap id="PoiDTOResultMap" type="com.wuhan.geohub.dto.PoiDTO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="categoryColor" column="category_color"/>
+        <result property="address" column="address"/>
+        <result property="districtId" column="district_id"/>
+        <result property="districtName" column="district_name"/>
+        <result property="source" column="source"/>
+        <result property="lon" column="lon"/>
+        <result property="lat" column="lat"/>
+    </resultMap>
+
+    <resultMap id="CategoryStatMap" type="com.wuhan.geohub.vo.CategoryStatVO">
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="categoryColor" column="category_color"/>
+        <result property="count" column="count"/>
+    </resultMap>
+
+    <resultMap id="DistrictStatMap" type="com.wuhan.geohub.vo.DistrictStatVO">
+        <result property="districtId" column="district_id"/>
+        <result property="districtName" column="district_name"/>
+        <result property="adcode" column="adcode"/>
+        <result property="count" column="count"/>
+    </resultMap>
+
+    <resultMap id="DensityMap" type="com.wuhan.geohub.vo.DensityVO">
+        <result property="districtId" column="district_id"/>
+        <result property="districtName" column="district_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="count" column="count"/>
+    </resultMap>
+
+    <select id="findByBbox" resultMap="PoiDTOResultMap">
+        SELECT p.id, p.name, p.category_id,
+               pc.name AS category_name, pc.color AS category_color,
+               p.address, p.district_id,
+               d.name AS district_name, p.source,
+               COALESCE(p.lon, ST_X(p.geom)) AS lon,
+               COALESCE(p.lat, ST_Y(p.geom)) AS lat
+        FROM poi p
+        JOIN poi_category pc ON p.category_id = pc.id
+        LEFT JOIN district d ON p.district_id = d.id
+        WHERE p.geom &amp;&amp; ST_MakeEnvelope(#{minLon}, #{minLat}, #{maxLon}, #{maxLat}, 4326)
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND p.category_id IN
+            <foreach collection="categoryIds" item="catId" open="(" separator="," close=")">#{catId}</foreach>
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND p.name ILIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY p.id
+    </select>
+
+    <select id="findByBuffer" resultMap="PoiDTOResultMap">
+        SELECT p.id, p.name, p.category_id,
+               pc.name AS category_name, pc.color AS category_color,
+               p.address, p.district_id,
+               d.name AS district_name, p.source,
+               COALESCE(p.lon, ST_X(p.geom)) AS lon,
+               COALESCE(p.lat, ST_Y(p.geom)) AS lat
+        FROM poi p
+        JOIN poi_category pc ON p.category_id = pc.id
+        LEFT JOIN district d ON p.district_id = d.id
+        WHERE ST_DWithin(p.geom::geography,
+                         ST_SetSRID(ST_MakePoint(#{lon}, #{lat}), 4326)::geography,
+                         #{radiusMeters})
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND p.category_id IN
+            <foreach collection="categoryIds" item="catId" open="(" separator="," close=")">#{catId}</foreach>
+        </if>
+        ORDER BY ST_Distance(p.geom::geography,
+                  ST_SetSRID(ST_MakePoint(#{lon}, #{lat}), 4326)::geography)
+    </select>
+
+    <select id="findByPolygon" resultMap="PoiDTOResultMap">
+        SELECT p.id, p.name, p.category_id,
+               pc.name AS category_name, pc.color AS category_color,
+               p.address, p.district_id,
+               d.name AS district_name, p.source,
+               COALESCE(p.lon, ST_X(p.geom)) AS lon,
+               COALESCE(p.lat, ST_Y(p.geom)) AS lat
+        FROM poi p
+        JOIN poi_category pc ON p.category_id = pc.id
+        LEFT JOIN district d ON p.district_id = d.id
+        WHERE ST_Intersects(p.geom, ST_GeomFromGeoJSON(#{polygonGeoJson}))
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND p.category_id IN
+            <foreach collection="categoryIds" item="catId" open="(" separator="," close=")">#{catId}</foreach>
+        </if>
+        ORDER BY p.id
+    </select>
+
+    <select id="findByCircle" resultMap="PoiDTOResultMap">
+        SELECT p.id, p.name, p.category_id,
+               pc.name AS category_name, pc.color AS category_color,
+               p.address, p.district_id,
+               d.name AS district_name, p.source,
+               COALESCE(p.lon, ST_X(p.geom)) AS lon,
+               COALESCE(p.lat, ST_Y(p.geom)) AS lat
+        FROM poi p
+        JOIN poi_category pc ON p.category_id = pc.id
+        LEFT JOIN district d ON p.district_id = d.id
+        WHERE ST_DWithin(p.geom::geography,
+                         ST_SetSRID(ST_MakePoint(#{lon}, #{lat}), 4326)::geography,
+                         #{radiusMeters})
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND p.category_id IN
+            <foreach collection="categoryIds" item="catId" open="(" separator="," close=")">#{catId}</foreach>
+        </if>
+        ORDER BY ST_Distance(p.geom::geography,
+                  ST_SetSRID(ST_MakePoint(#{lon}, #{lat}), 4326)::geography)
+    </select>
+
+    <select id="getCategoryStats" resultMap="CategoryStatMap">
+        SELECT pc.id AS category_id, pc.name AS category_name,
+               pc.color AS category_color, COUNT(p.id) AS count
+        FROM poi_category pc LEFT JOIN poi p ON pc.id = p.category_id
+        GROUP BY pc.id, pc.name, pc.color, pc.sort_order
+        ORDER BY pc.sort_order
+    </select>
+
+    <select id="getDistrictStats" resultMap="DistrictStatMap">
+        SELECT d.id AS district_id, d.name AS district_name,
+               d.adcode AS adcode, COUNT(p.id) AS count
+        FROM district d LEFT JOIN poi p ON d.id = p.district_id
+        WHERE d.level = 'district'
+        GROUP BY d.id, d.name, d.adcode ORDER BY count DESC
+    </select>
+
+    <select id="getDensity" resultMap="DensityMap">
+        SELECT d.id AS district_id, d.name AS district_name,
+               pc.id AS category_id, pc.name AS category_name,
+               COUNT(p.id) AS count
+        FROM district d CROSS JOIN poi_category pc
+        LEFT JOIN poi p ON d.id = p.district_id AND pc.id = p.category_id
+        WHERE d.level = 'district'
+        GROUP BY d.id, d.name, pc.id, pc.name, pc.sort_order
+        ORDER BY d.name, pc.sort_order
+    </select>
+
+    <select id="countByBboxAndCategories" resultType="long">
+        SELECT COUNT(*) FROM poi p
+        WHERE p.geom &amp;&amp; ST_MakeEnvelope(#{minLon}, #{minLat}, #{maxLon}, #{maxLat}, 4326)
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND p.category_id IN
+            <foreach collection="categoryIds" item="catId" open="(" separator="," close=")">#{catId}</foreach>
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND p.name ILIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </select>
+
+</mapper>

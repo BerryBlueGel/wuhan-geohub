@@ -1,0 +1,205 @@
+/* ============================================================
+   Wuhan GeoHub — Map-specific Styles
+   ============================================================ */
+
+/* ---- OpenLayers overrides ---- */
+.ol-control {
+  border-radius: 8px;
+  box-shadow: var(--panel-shadow);
+}
+
+.ol-control button {
+  background-color: var(--color-panel-bg) !important;
+  color: var(--color-text-primary) !important;
+  font-size: 1rem !important;
+  transition: background-color var(--transition-fast);
+}
+
+.ol-control button:hover {
+  background-color: var(--color-bg-hover) !important;
+}
+
+/* ---- Zoom control ---- */
+.ol-zoom {
+  top: var(--space-4);
+  left: var(--space-4);
+}
+
+.ol-zoom .ol-zoom-in,
+.ol-zoom .ol-zoom-out {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 0 !important;
+}
+
+.ol-zoom .ol-zoom-in {
+  border-radius: 8px 8px 0 0 !important;
+}
+
+.ol-zoom .ol-zoom-out {
+  border-radius: 0 0 8px 8px !important;
+}
+
+/* ---- Attribution ---- */
+.ol-attribution {
+  bottom: var(--space-2) !important;
+  right: var(--space-2) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 6px;
+  padding: 2px 8px !important;
+  font-size: var(--font-size-xs) !important;
+}
+
+.ol-attribution button {
+  background: transparent !important;
+}
+
+/* ---- Scale line ---- */
+.ol-scale-line {
+  left: var(--space-4);
+  bottom: var(--space-4);
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 4px;
+  padding: 2px 8px !important;
+}
+
+.ol-scale-line-inner {
+  border-color: var(--color-text-primary) !important;
+  color: var(--color-text-primary) !important;
+  font-size: var(--font-size-xs) !important;
+}
+
+/* ---- Popup (custom OpenLayers overlay) ---- */
+.map-popup {
+  position: absolute;
+  background: var(--color-panel-bg);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  padding: var(--space-4);
+  min-width: 220px;
+  max-width: 320px;
+  z-index: var(--z-popup);
+  font-size: var(--font-size-sm);
+}
+
+.map-popup::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid var(--color-panel-bg);
+}
+
+.map-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.map-popup-title {
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+}
+
+.map-popup-close {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: var(--color-text-muted);
+  transition: background-color var(--transition-fast);
+}
+
+.map-popup-close:hover {
+  background-color: var(--color-bg-hover);
+}
+
+.map-popup-body {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.map-popup-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.map-popup-label {
+  color: var(--color-text-muted);
+  min-width: 48px;
+  font-size: var(--font-size-xs);
+}
+
+/* ---- Basemap switcher (positioned on the map) ---- */
+.basemap-switcher {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-panel);
+  background: var(--color-panel-bg);
+  border-radius: 8px;
+  box-shadow: var(--panel-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.basemap-switcher button {
+  padding: 8px 14px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border-light);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.basemap-switcher button:last-child {
+  border-bottom: none;
+}
+
+.basemap-switcher button:hover {
+  background-color: var(--color-bg-hover);
+}
+
+.basemap-switcher button.active {
+  background-color: var(--color-water-blue);
+  color: #fff;
+}
+
+/* ---- Map loading overlay ---- */
+.map-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+.map-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-water-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,12 @@
+{
+  "source_name": "OpenStreetMap via Overpass API",
+  "source_url": "https://overpass-api.de/api/interpreter",
+  "retrieved_at": "2026-08-04T10:14:15.531Z",
+  "coordinate_system": "WGS84 / EPSG:4326",
+  "license_or_terms": "ODbL 1.0 (© OpenStreetMap contributors)",
+  "administrative_level": "admin_level=6 (county)",
+  "boundary_scope": "OSM administrative boundaries",
+  "source_date": "2026-08-04 (Overpass cache date)",
+  "transformation": "none (OSM native WGS84)",
+  "notes": "Cached OSM relation data from previous fetch. Original JSON files with embedded way geometries. Also includes assembled GeoJSON per district."
+}

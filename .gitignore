@@ -1,0 +1,79 @@
+# ============================================================
+# Wuhan GeoHub — .gitignore
+# ============================================================
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+.mvn/wrapper/maven-wrapper.jar
+
+# Build outputs
+target/
+dist/
+build/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+*.swp
+*.swo
+*~
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Logs
+*.log
+logs/
+
+# Test
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Docker
+docker-compose.override.yml
+
+# GeoServer
+geoserver/data_dir/
+
+# Database dumps
+*.sql.gz
+*.dump
+
+# Maven
+!.mvn/wrapper/maven-wrapper.properties
+!.mvn/wrapper/maven-wrapper.jar
+
+# Amap raw and derived boundary data (not published to GitHub)
+# Local imports use scripts/.local-data/amap/
+scripts/data/district-candidates/amap/*
+!scripts/data/district-candidates/amap/.gitkeep
+scripts/data/district-candidates/derived/amap_*
+scripts/.local-data/
+
+# Restricted or comparison-only district candidates are intentionally absent
+scripts/data/district-candidates/datav/
+scripts/data/district-candidates/tianditu/
+scripts/data/district-candidates/derived/
+scripts/data/district-candidates/official-reference/
+scripts/district-replace-amap-*.sql
+scripts/district-replace-tianditu-*.sql
+
+# One-off AI scaffolding and local archives
+frontend/_write_batch*.py
+*.zip
